@@ -16,7 +16,10 @@
 - No real artwork; covers are generated from a hash.
 - Queue reorder uses up/down arrows, not drag.
 - Spotify, SoundCloud, YouTube: not implemented. Visual sync is prohibited (Spotify) or unverified (others) and stays off.
-- No audio-reactive effects; glow and sparks follow lyric timing only and are labelled so.
+- No audio-reactive effects; the edge glow follows lyric timing only (word onsets) and is labelled so.
+- Growth view timing: with line-synced lyrics the words are timed by an estimate (default on, labelled "estimated"). Estimated timing can feel early or late on some songs; use the per-song timing offset. Real word timing only exists when a provider supplies it.
+- Growth view layout and frame rate are untested on real devices. Very long phrases (over 14 words) are split; extremely long words may shrink the font to its floor (10 px).
+- Saved settings from the first build are ignored (storage key changed to v2), so the look resets once.
 - No per-track presets.
 - Fullscreen lyrics does not hide the Android system bars (`expo-navigation-bar` not installed).
 - No native playback error event from expo-audio; a 10 second load timeout is used instead, so a bad file takes about 10 s to be skipped.

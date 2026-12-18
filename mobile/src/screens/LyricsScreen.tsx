@@ -70,6 +70,7 @@ export function LyricsScreen() {
           view === "constellation" ? (
             <View style={{ flex: 1 }}>
               <ConstellationView track={track} lyrics={lyr.lyrics} timeline={lyr.timeline} editing={editing} onActiveLine={setCaption} />
+              {/* Not shown (the view reveals words as they are sung), but kept for screen readers. */}
               <View pointerEvents="none" style={styles.caption}>
                 <Text numberOfLines={2} accessibilityLiveRegion="polite" style={styles.captionText}>
                   {caption}
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
   notice: { marginHorizontal: space.lg, marginBottom: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   status: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.sm },
   timing: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.lg, paddingVertical: space.xs },
-  caption: { position: "absolute", left: space.xl, right: space.xl, bottom: space.lg, alignItems: "center" },
+  caption: { position: "absolute", left: space.xl, right: space.xl, bottom: space.lg, alignItems: "center", opacity: 0 },
   captionText: { color: colors.text, fontSize: 16, textAlign: "center", textShadowColor: "#000", textShadowRadius: 8 },
   line: { fontSize: 24, lineHeight: 34, fontWeight: "700", color: colors.textFaint, marginBottom: space.lg },
   lineActive: { color: colors.text },

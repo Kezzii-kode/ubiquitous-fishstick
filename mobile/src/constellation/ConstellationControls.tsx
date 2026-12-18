@@ -7,6 +7,7 @@ import { useStore } from "../util/store";
 import { Button, Chip, Slider } from "../ui/kit";
 
 const LAYOUT_LABEL: Record<LayoutKind, string> = {
+  growth: "Growth",
   classic: "Classic",
   galaxy: "Galaxy",
   neural: "Neural",
@@ -17,7 +18,7 @@ const LAYOUT_LABEL: Record<LayoutKind, string> = {
   freeform: "Freeform",
 };
 const DENSITIES: ConnectionDensity[] = ["sparse", "normal", "dense"];
-const SWATCHES = ["#8fb0ff", "#7fe3c4", "#ffb36b", "#ff6bd6", "#ffffff", "#ffd86b", "#b69bff", "#ff7a8a"];
+const SWATCHES = ["#e6d3a3", "#8fb0ff", "#7fe3c4", "#ffb36b", "#ff6bd6", "#ffffff", "#ffd86b", "#b69bff", "#ff7a8a"];
 
 export function ConstellationControls({ visible, onClose, trackId, editing, onToggleEditing }: { visible: boolean; onClose: () => void; trackId: string; editing: boolean; onToggleEditing: (v: boolean) => void }) {
   const st = useStore(settingsStore);
@@ -41,6 +42,7 @@ export function ConstellationControls({ visible, onClose, trackId, editing, onTo
                 <Chip key={k} label={LAYOUT_LABEL[k]} active={cs.layout === k} onPress={() => set({ layout: k })} />
               ))}
             </View>
+            {cs.layout === "growth" ? <Text style={type.small}>Growth: each phrase starts in the middle and grows outward, one word at a time as it is sung.</Text> : null}
             {cs.layout === "freeform" ? <Text style={type.small}>Freeform uses your arrangement: turn on “Move words” and drag.</Text> : null}
           </Group>
 
@@ -70,8 +72,8 @@ export function ConstellationControls({ visible, onClose, trackId, editing, onTo
             <Row label={`Text size  ${Math.round(cs.fontScale * 100)}%`}>
               <Slider label="Text size" value={(cs.fontScale - 0.6) / 1.0} onChange={(v) => set({ fontScale: Math.round((0.6 + v) * 20) / 20 })} />
             </Row>
-            <Row label={`Sung-word fade  ${(cs.pastFadeMs / 1000).toFixed(0)}s`}>
-              <Slider label="Sung-word fade" value={(cs.pastFadeMs - 1000) / 11000} onChange={(v) => set({ pastFadeMs: Math.round((1000 + v * 11000) / 500) * 500 })} />
+            <Row label={`Settle time  ${(cs.pastFadeMs / 1000).toFixed(1)}s`}>
+              <Slider label="Settle time" value={(cs.pastFadeMs - 200) / 1800} onChange={(v) => set({ pastFadeMs: Math.round((200 + v * 1800) / 100) * 100 })} />
             </Row>
             <Toggle label="Starfield" value={cs.starfield} onChange={(v) => set({ starfield: v })} />
             <Toggle label="Sparks around the active word" value={cs.particles} onChange={(v) => set({ particles: v })} />

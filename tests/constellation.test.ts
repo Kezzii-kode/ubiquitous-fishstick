@@ -107,7 +107,7 @@ describe("layouts: every kind, every screen shape", () => {
       const r = layoutScene({ nodes: scene.nodes, edges: scene.edges, kind, width: 360, height: 800, seed: 7 });
       sigs.add(r.nodes.slice(0, 6).map((n) => `${Math.round(n.x)},${Math.round(n.y)}`).join(";"));
     }
-    expect(sigs.size).toBe(7);
+    expect(sigs.size).toBe(LAYOUT_KINDS.length - 1);
   });
 
   it("is deterministic for a seed and varies with a different seed", () => {

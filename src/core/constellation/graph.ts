@@ -20,6 +20,14 @@ export interface SceneOptions {
   density?: ConnectionDensity;
   /** Extra user-defined connections by word id. */
   custom?: { from: string; to: string }[];
+  /** Split a single line longer than `maxWords` into several near-equal scenes (default true). */
+  splitLongLines?: boolean;
+}
+
+interface Group {
+  lineIndices: number[];
+  /** When set, only words [from, to) of the single line are in this group. */
+  range?: [number, number];
 }
 
 /**
@@ -32,11 +40,12 @@ export function buildScenes(lyrics: Lyrics, opts: SceneOptions = {}): Scene[] {
   const max = opts.maxWords ?? 40;
   const density = opts.density ?? "normal";
 
-  const groups: number[][] = [];
+  const split = opts.splitLongLines ?? true;
+  const groups: Group[] = [];
   let cur: number[] = [];
   let count = 0;
   const flush = () => {
-    if (cur.length > 0) groups.push(cur);
+    if (cur.length > 0) groups.push({ lineIndices: cur });
     cur = [];
     count = 0;
   };
@@ -46,6 +55,16 @@ export function buildScenes(lyrics: Lyrics, opts: SceneOptions = {}): Scene[] {
       flush();
       continue;
     }
+    if (split && n > max) {
+      flush();
+      const parts = Math.ceil(n / max);
+      for (let k = 0; k < parts; k++) {
+        const from = Math.round((k * n) / parts);
+        const to = Math.round(((k + 1) * n) / parts);
+        groups.push({ lineIndices: [line.index], range: [from, to] });
+      }
+      continue;
+    }
     if (count > 0 && count + n > max) flush();
     cur.push(line.index);
     count += n;
@@ -53,18 +72,22 @@ export function buildScenes(lyrics: Lyrics, opts: SceneOptions = {}): Scene[] {
   }
   flush();
 
-  return groups.map((lineIndices, index) => {
+  return groups.map((group, index) => {
+    const { lineIndices, range } = group;
     const nodes: GraphNode[] = [];
     lineIndices.forEach((li, sceneLine) => {
       const line = lyrics.lines[li];
       if (!line) return;
       line.words.forEach((w, wi) => {
+        if (range && (wi < range[0] || wi >= range[1])) return;
         nodes.push({ id: w.id, text: w.text, lineIndex: li, wordIndex: wi, sceneLine, weight: nodeWeight(w.text) });
       });
     });
     const first = lyrics.lines[lineIndices[0] as number];
     const scene: Scene = { index, lineIndices, nodes, edges: buildEdges(nodes, lyrics, density, opts.custom) };
-    if (first?.startMs !== undefined) scene.startMs = first.startMs;
+    const firstWordStart = range ? first?.words[range[0]]?.startMs : undefined;
+    const start = firstWordStart ?? first?.startMs;
+    if (start !== undefined) scene.startMs = start;
     return scene;
   }).map((scene, i, all) => {
     const next = all[i + 1];

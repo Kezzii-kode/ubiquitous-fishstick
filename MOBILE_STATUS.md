@@ -12,7 +12,7 @@ The task asked to convert an "existing Sonora project". No Sonora code existed (
 ## What was actually run
 | Check | Result |
 |---|---|
-| `npx vitest run` (root, shared core) | 155/155 pass: playback 21, lyrics 35, constellation 80, native queue 19 |
+| `npx vitest run` (root, shared core) | 188/188 pass (includes 25 new Growth/reveal tests) |
 | `tsc --noEmit` in `mobile/` | clean |
 | `expo export --platform android` (Metro + Hermes) | succeeds, 3.5 MB `.hbc` bundle |
 | `expo prebuild --platform android` | succeeds; manifest inspected (see below) |

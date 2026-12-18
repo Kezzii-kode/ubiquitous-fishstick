@@ -33,3 +33,28 @@ Task received: convert Sonora to a real Android app. No Sonora project existed, 
 
 ### Not possible here
 No Android SDK; dl.google.com, maven.google.com, repo.maven.apache.org and services.gradle.org are blocked, so Gradle cannot resolve dependencies. No emulator or device.
+
+## Growth lyrics view (redesign after the user's reference video)
+
+The first constellation showed every word at once. The user supplied a screen recording of the behaviour they actually want, so the view was redesigned (product behaviour only; no code or assets from the reference product).
+
+### Behaviour implemented
+- Black background, warm gold (`#e6d3a3`) monochrome, no starfield by default.
+- Words are never visible before they are sung. A dim dot appears (and a line starts drawing toward it) a short time before the word starts; the word then pops to about 3x size, bold and bright, with a focus ring; afterwards it settles to a small star with a label and stays until its phrase ends. Longer-held words rest a little larger and brighter.
+- A phrase of about 9 to 14 words starts at the centre of the screen and grows outward (scattered placement, not a text layout). When the next phrase starts the old map dissolves.
+- Thin lines connect consecutive words, plus a few extra links to earlier words (more with "Dense").
+- The screen-edge glow pulses with word onsets. It is driven by the lyrics, not by the audio.
+
+### Where
+- `src/core/constellation/growth.ts` (layout), `reveal.ts` (timing of dot / pop / settle / edge draw / phrase pick / onset energy), `graph.ts` (long lines split into phrases), `tests/reveal.test.ts` (25 tests).
+- `mobile/src/constellation/ConstellationView.tsx` rewritten around the reveal model. Growth is the 9th layout and the default; the other layouts use the same reveal model.
+- Settings: new defaults, storage key bumped to `sonora.settings.v2` (old saved looks are ignored), "Sung-word fade" became "Settle time", estimated word timing now defaults on (still labelled "estimated").
+- The bottom caption is no longer visible (it is not in the reference), but is kept as a screen-reader live region.
+
+### Verified
+- `npx vitest run`: 188/188 pass. Root and mobile `tsc --noEmit` clean. `expo export --platform android` bundles.
+### Not verified
+- How it looks and performs on a real phone; whether the timing feels right against real songs (word timing is usually estimated from line-synced LRCLIB lyrics).
+
+## CI notes
+- `.github/workflows/android.yml` publishes the built APK to the `apk` branch (`sonora-release.apk`) and, on failure, the log tails to the `ci-logs` branch plus a run summary.

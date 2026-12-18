@@ -19,7 +19,7 @@
 4. Bluetooth/headset play-pause; incoming call or other app's audio pauses Sonora; unplugging headphones pauses.
 5. While a song plays: Play next, Add to queue, remove from queue. Confirm no unexpected jump (see KNOWN_ISSUES).
 6. Lyrics: song with LRCLIB match shows synced lines; offline (airplane mode) shows cached lyrics.
-7. Constellation: each of the 8 layouts; check frame rate, drag-to-lock, fullscreen, rotation.
+7. Constellation (Growth, the default): words appear one by one as sung, big then small, each phrase starts in the middle and grows outward, edge glow pulses. Compare against the reference video; check frame rate, drag-to-lock, fullscreen, rotation, and the other layouts.
 8. Leave playing 30 minutes; watch memory and battery.
 Record results and only then move statuses to VERIFIED.
 

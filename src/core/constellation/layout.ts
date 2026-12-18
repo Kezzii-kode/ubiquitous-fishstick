@@ -1,5 +1,6 @@
+import { layoutGrowth } from "./growth";
 import { mulberry32 } from "./rng";
-import type { GraphEdge, GraphNode, Insets, LayoutKind, LayoutResult, PlacedNode, Rect } from "./types";
+import type { ConnectionDensity, GraphEdge, GraphNode, Insets, LayoutKind, LayoutResult, PlacedNode, Rect } from "./types";
 
 export interface LayoutInput {
   nodes: GraphNode[];
@@ -21,6 +22,8 @@ export interface LayoutInput {
   locked?: ReadonlySet<string>;
   minFontSize?: number;
   maxFontSize?: number;
+  /** Connection density; used by the growth layout, which builds its own connections. */
+  density?: ConnectionDensity;
 }
 
 const DEFAULT_SAFE: Insets = { top: 24, right: 16, bottom: 24, left: 16 };
@@ -217,7 +220,7 @@ const organic: Generator = (nodes, edges, r, rng, widthOf, aspect) => {
   return pos;
 };
 
-const GENERATORS: Record<Exclude<LayoutKind, "minimal" | "freeform">, Generator> = { classic, galaxy, neural, orbital, organic, radial };
+const GENERATORS: Record<Exclude<LayoutKind, "minimal" | "freeform" | "growth">, Generator> = { classic, galaxy, neural, orbital, organic, radial };
 
 /** Keep roughly the most meaningful third of the words, at least one per line, in lyric order. */
 export function selectEssential(nodes: GraphNode[], fraction = 0.35): Set<string> {
@@ -310,6 +313,7 @@ export function layoutScene(input: LayoutInput): LayoutResult {
   const maxFs = input.maxFontSize ?? 30;
 
   if (nodes.length === 0) return { nodes: [], fontSize: minFs, fits: true, overlaps: 0, edges: [] };
+  if (kind === "growth") return layoutGrowth(input);
 
   let visibleNodes = nodes;
   let edges = input.edges;
@@ -326,7 +330,7 @@ export function layoutScene(input: LayoutInput): LayoutResult {
     }
   }
 
-  const pickGenerator = (k: LayoutKind): Generator => (k === "minimal" || k === "freeform" ? classic : GENERATORS[k]);
+  const pickGenerator = (k: LayoutKind): Generator => (k === "minimal" || k === "freeform" || k === "growth" ? classic : GENERATORS[k]);
   const aspect = W / H;
   const startFs = Math.min(maxFs, Math.max(minFs, Math.min(W, H) * 0.06)) * (input.fontScale ?? 1);
 

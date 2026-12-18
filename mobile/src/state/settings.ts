@@ -13,7 +13,7 @@ export interface ConstellationSettings {
   starfield: boolean;
   particles: boolean;
   edgeGlow: boolean;
-  /** Fade of already-sung words, ms. */
+  /** Time a sung word takes to shrink from big to its small resting size, ms. */
   pastFadeMs: number;
 }
 
@@ -38,30 +38,32 @@ export interface SettingsState {
 }
 
 export const DEFAULT_CONSTELLATION: ConstellationSettings = {
-  layout: "classic",
+  layout: "growth",
   density: "normal",
-  color: "#8fb0ff",
+  color: "#e6d3a3",
   glow: 1,
   animationSpeed: 1,
   fontScale: 1,
-  starfield: true,
-  particles: true,
+  starfield: false,
+  particles: false,
   edgeGlow: true,
-  pastFadeMs: 5000,
+  pastFadeMs: 700,
 };
 
 export const BUILT_IN_PRESETS: Preset[] = [
-  { id: "aurora", name: "Aurora", settings: { ...DEFAULT_CONSTELLATION, color: "#7fe3c4", layout: "galaxy", glow: 1.2 } },
-  { id: "ember", name: "Ember", settings: { ...DEFAULT_CONSTELLATION, color: "#ffb36b", layout: "organic", density: "dense", glow: 1.3 } },
-  { id: "mono", name: "Mono", settings: { ...DEFAULT_CONSTELLATION, color: "#ffffff", layout: "minimal", density: "sparse", starfield: false, particles: false, edgeGlow: false, glow: 0.7 } },
-  { id: "neon", name: "Neon", settings: { ...DEFAULT_CONSTELLATION, color: "#ff6bd6", layout: "neural", density: "dense", glow: 1.6 } },
+  { id: "gold", name: "Gold", settings: { ...DEFAULT_CONSTELLATION } },
+  { id: "aurora", name: "Aurora", settings: { ...DEFAULT_CONSTELLATION, color: "#7fe3c4", glow: 1.2 } },
+  { id: "ember", name: "Ember", settings: { ...DEFAULT_CONSTELLATION, color: "#ffb36b", density: "dense", glow: 1.3 } },
+  { id: "mono", name: "Mono", settings: { ...DEFAULT_CONSTELLATION, color: "#ffffff", density: "sparse", edgeGlow: false, glow: 0.7 } },
+  { id: "neon", name: "Neon", settings: { ...DEFAULT_CONSTELLATION, color: "#ff6bd6", density: "dense", glow: 1.6 } },
+  { id: "night-sky", name: "Night sky", settings: { ...DEFAULT_CONSTELLATION, color: "#8fb0ff", layout: "classic", starfield: true, particles: true } },
 ];
 
 export const settingsStore = createStore<SettingsState>({
   constellation: DEFAULT_CONSTELLATION,
   presets: [],
   lyricsView: "constellation",
-  estimateWordTiming: false,
+  estimateWordTiming: true,
   reducedMotion: false,
   manualNodes: {},
   timingOffsets: {},
@@ -102,5 +104,5 @@ export const settings = {
 };
 
 export function hydrateSettings(): Promise<void> {
-  return persistStore(settingsStore, "sonora.settings.v1");
+  return persistStore(settingsStore, "sonora.settings.v2");
 }

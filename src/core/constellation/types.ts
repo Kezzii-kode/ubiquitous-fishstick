@@ -1,6 +1,6 @@
-export type LayoutKind = "classic" | "galaxy" | "neural" | "orbital" | "organic" | "radial" | "minimal" | "freeform";
+export type LayoutKind = "growth" | "classic" | "galaxy" | "neural" | "orbital" | "organic" | "radial" | "minimal" | "freeform";
 
-export const LAYOUT_KINDS: readonly LayoutKind[] = ["classic", "galaxy", "neural", "orbital", "organic", "radial", "minimal", "freeform"];
+export const LAYOUT_KINDS: readonly LayoutKind[] = ["growth", "classic", "galaxy", "neural", "orbital", "organic", "radial", "minimal", "freeform"];
 
 export type EdgeKind = "sequential" | "phrase" | "line" | "branch" | "custom";
 export type ConnectionDensity = "sparse" | "normal" | "dense";

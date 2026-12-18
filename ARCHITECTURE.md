@@ -25,3 +25,8 @@
 
 ## Stack
 Desktop: Electron 33, React 18, Vite, TS strict, vitest, electron-builder. Mobile: Expo 58, RN 0.88 (new architecture), React 19, Skia, Reanimated, expo-audio, TypeScript 7.
+
+## Growth layout and reveal model (constellation)
+- `constellation/growth.ts`: the 9th layout and the default. A phrase (about 9 to 14 words, from `buildScenes`) starts with its first word at the screen centre and each next word is placed by best-candidate sampling inside a growing ellipse, so the map grows outward. Positions are star positions; the label hangs below (`labelOffset`).
+- `constellation/reveal.ts`: pure functions of (word timing, playback position): `revealNode` (dot, pop, settle), `revealEdge` (line draws toward a word before it is sung), `pickScene` (which phrase is on screen), `onsetEnergy` (drives the edge-glow pulse). Words are never drawn before their dot lead. No timestamps are invented here; estimated timing comes from `lyrics/estimate.ts` and is labelled in the UI.
+- The edge glow is driven by lyric onsets, not audio.
