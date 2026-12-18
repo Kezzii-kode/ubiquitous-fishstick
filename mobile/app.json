@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Sonora",
+    "slug": "sonora",
+    "scheme": "sonora",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07080c",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "app.sonora.mobile",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "backgroundColor": "#07080c"
+      },
+      "permissions": [
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.INTERNET"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        { "enableBackgroundPlayback": true, "recordAudioAndroid": false }
+      ],
+      [
+        "expo-media-library",
+        { "granularPermissions": ["audio"], "isAccessMediaLocationEnabled": false }
+      ],
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        { "android": { "minSdkVersion": 26, "usesCleartextTraffic": false } }
+      ]
+    ]
+  }
+}

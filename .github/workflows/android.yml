@@ -1,0 +1,175 @@
+name: Android APK
+
+# Builds an installable Android APK for Sonora Mobile. Nothing here needs secrets:
+# the release APK is signed with the debug keystore that `expo prebuild` generates, which is fine for
+# sideloading and testing. For Play Store distribution, add a real keystore (see mobile/README.md).
+# APKs are arm64-v8a only (all modern phones); this keeps the build fast and small.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mobile/**", "src/core/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write   # lets the failure step publish its log to the ci-logs branch
+
+env:
+  GRADLE_FLAGS: --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The runner image already ships the Android SDK; just accept its licenses so Gradle can fetch what it needs.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install root dependencies (shared core tests)
+        working-directory: .
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+      - name: Run shared-core tests
+        working-directory: .
+        run: npx vitest run
+
+      - name: Install mobile dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install --clean
+        env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
+
+      - name: Free disk space
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost || true
+          df -h / | tail -1
+
+      - name: Give Gradle more memory
+        working-directory: mobile/android
+        run: printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n' >> gradle.properties
+
+      - name: Build debug APK
+        shell: bash
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug $GRADLE_FLAGS 2>&1 | tee debug.log
+
+      - name: Build release APK
+        if: ${{ !cancelled() }}
+        shell: bash
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease $GRADLE_FLAGS 2>&1 | tee release.log
+
+      # On failure, put the actual errors on the run's Summary page so they are easy to read and copy.
+      - name: Write error summary
+        if: ${{ failure() }}
+        shell: bash
+        working-directory: mobile/android
+        run: |
+          {
+            echo "## Build errors"
+            for f in debug.log release.log; do
+              [ -f "$f" ] || continue
+              echo "### $f"
+              echo '```'
+              grep -h -B3 -A30 -E "What went wrong|FAILURE: Build failed|^e: |error:" "$f" | head -n 120
+              echo '```'
+              echo "### $f (last 40 lines)"
+              echo '```'
+              tail -n 40 "$f"
+              echo '```'
+            done
+            echo "### Disk"
+            echo '```'
+            df -h / | tail -2
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # On failure, publish the tail of the logs to a `ci-logs` branch so they can be read without the Actions UI.
+      - name: Publish logs to ci-logs branch
+        if: ${{ failure() }}
+        shell: bash
+        working-directory: .
+        run: |
+          D=$(mktemp -d)
+          for f in debug release; do
+            [ -f "mobile/android/$f.log" ] && tail -n 1500 "mobile/android/$f.log" > "$D/$f.log.txt"
+          done
+          { echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA"; df -h / | tail -1; } > "$D/info.txt"
+          cd "$D"
+          git init -q -b ci-logs
+          git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q -m "CI logs for run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-logs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # Publish the finished APKs to an `apk` branch so they can be fetched without the Actions UI.
+      # Files over ~95 MB are skipped (GitHub rejects files over 100 MB).
+      - name: Publish APKs to apk branch
+        if: ${{ !cancelled() }}
+        shell: bash
+        working-directory: .
+        run: |
+          D=$(mktemp -d)
+          for v in release debug; do
+            for f in mobile/android/app/build/outputs/apk/$v/*.apk; do
+              [ -f "$f" ] || continue
+              if [ "$(stat -c%s "$f")" -lt 99614720 ]; then cp "$f" "$D/sonora-$v.apk"; else echo "skipping $f (too large)"; fi
+            done
+          done
+          ls -la "$D"
+          if ls "$D"/*.apk >/dev/null 2>&1; then
+            { echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA"; sha256sum "$D"/*.apk; } > "$D/info.txt"
+            cd "$D"
+            git init -q -b apk
+            git add -A
+            git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q -m "APKs for run $GITHUB_RUN_ID"
+            git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
+          else
+            echo "No APK produced"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: sonora-android-apks
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: build-logs
+          path: mobile/android/*.log
+          if-no-files-found: ignore

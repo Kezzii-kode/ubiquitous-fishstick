@@ -1,0 +1,39 @@
+{
+  "name": "sonora-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "typecheck": "tsc --noEmit",
+    "bundle:android": "expo export --platform android --output-dir dist-check",
+    "prebuild:android": "expo prebuild --platform android --no-install",
+    "android": "expo run:android",
+    "apk:debug": "expo prebuild --platform android --no-install && cd android && ./gradlew assembleDebug",
+    "apk:release": "expo prebuild --platform android --no-install && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@shopify/react-native-skia": "^2.14.0",
+    "expo": "^58.1.4",
+    "expo-audio": "^58.0.12",
+    "expo-blur": "~58.0.7",
+    "expo-build-properties": "~58.0.12",
+    "expo-font": "^58.0.12",
+    "expo-keep-awake": "~58.0.4",
+    "expo-media-library": "~58.0.15",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "^58.0.7",
+    "react": "^19.3.0",
+    "react-native": "^0.88.2",
+    "react-native-reanimated": "^4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-worklets": "^0.13.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2",
+    "typescript": "^7.0.2"
+  }
+}
